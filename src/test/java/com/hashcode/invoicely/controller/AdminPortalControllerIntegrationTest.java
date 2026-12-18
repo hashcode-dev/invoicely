@@ -56,6 +56,9 @@ class AdminPortalControllerIntegrationTest {
     @Autowired
     private JwtTokenProvider jwtTokenProvider;
 
+    @Autowired
+    private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+
     private UserEntity superAdminUser;
     private CompanyEntity customerCompany;
     private AccountEntity customerAccount;
@@ -75,6 +78,7 @@ class AdminPortalControllerIntegrationTest {
 
         superAdminUser = userRepository.save(UserEntity.builder()
                 .email("operator-" + UUID.randomUUID().toString().substring(0, 6) + "@invoicely.com")
+                .passwordHash(passwordEncoder.encode("secretAdminPass"))
                 .firstName("Operator")
                 .lastName("Root")
                 .authProvider(AuthProvider.PASSWORD)
@@ -91,6 +95,23 @@ class AdminPortalControllerIntegrationTest {
                 .build());
 
         adminJwtToken = jwtTokenProvider.generateToken(superAdminUser.getId(), superAdminUser.getEmail(), customerCompany.getId(), customerAccount.getId());
+    }
+
+    @Test
+    @DisplayName("POST /api/v1/admin/login should authenticate super-admin and issue JWT")
+    void adminLogin_Success() throws Exception {
+        Map<String, String> request = Map.of(
+                "email", superAdminUser.getEmail(),
+                "password", "secretAdminPass"
+        );
+
+        mockMvc.perform(post("/api/v1/admin/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.token", notNullValue()))
+                .andExpect(jsonPath("$.data.admin.email", is(superAdminUser.getEmail())))
+                .andExpect(jsonPath("$.data.admin.role", is("SUPER_ADMIN")));
     }
 
     @Test
@@ -111,6 +132,22 @@ class AdminPortalControllerIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data", hasSize(greaterThanOrEqualTo(1))))
                 .andExpect(jsonPath("$.data[0].company_name", notNullValue()));
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/admin/customers/{id} returns complete customer 360 portal details")
+    void getCustomerDetails_ReturnsFullCustomer360() throws Exception {
+        mockMvc.perform(get("/api/v1/admin/customers/" + customerCompany.getId())
+                        .header("X-Api-Token", adminJwtToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.company_id", is(customerCompany.getId().toString())))
+                .andExpect(jsonPath("$.data.company_name", is("Acme Corp")))
+                .andExpect(jsonPath("$.data.plan", is("pro")))
+                .andExpect(jsonPath("$.data.team_members", hasSize(greaterThanOrEqualTo(1))))
+                .andExpect(jsonPath("$.data.invoices", notNullValue()))
+                .andExpect(jsonPath("$.data.payments", notNullValue()))
+                .andExpect(jsonPath("$.data.clients", notNullValue()))
+                .andExpect(jsonPath("$.data.quotes", notNullValue()));
     }
 
     @Test

@@ -17,4 +17,5 @@ public interface AdminPortalService {
     SupportTicketDto createSupportTicket(UUID accountId, UUID companyId, UUID reporterUserId, String subject, String priority, String category, String initialMessage);
     List<SupportTicketMessageDto> getTicketMessages(UUID ticketId);
     SupportTicketMessageDto replyToTicket(UUID ticketId, UUID senderUserId, String messageBody, boolean isInternalNote, String newStatus);
+    java.util.Map<String, Object> adminLogin(String email, String password);
 }

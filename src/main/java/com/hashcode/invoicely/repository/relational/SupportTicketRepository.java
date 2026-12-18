@@ -14,6 +14,7 @@ import java.util.UUID;
 public interface SupportTicketRepository extends JpaRepository<SupportTicketEntity, UUID> {
     Optional<SupportTicketEntity> findByTicketNumber(String ticketNumber);
     List<SupportTicketEntity> findByAccountIdOrderByCreatedAtDesc(UUID accountId);
+    List<SupportTicketEntity> findByCompanyIdOrderByCreatedAtDesc(UUID companyId);
     Page<SupportTicketEntity> findByStatusOrderByCreatedAtDesc(String status, Pageable pageable);
     long countByStatus(String status);
 }

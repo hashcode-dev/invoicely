@@ -14,6 +14,8 @@ import java.util.UUID;
 @Repository
 public interface PaymentRepository extends JpaRepository<PaymentEntity, UUID>, JpaSpecificationExecutor<PaymentEntity> {
 
+    List<PaymentEntity> findByCompanyId(UUID companyId);
+
     Optional<PaymentEntity> findByCompanyIdAndId(UUID companyId, UUID id);
 
     Optional<PaymentEntity> findByCompanyIdAndNumber(UUID companyId, String number);

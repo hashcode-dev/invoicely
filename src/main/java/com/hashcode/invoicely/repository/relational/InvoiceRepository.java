@@ -14,6 +14,8 @@ import java.util.UUID;
 @Repository
 public interface InvoiceRepository extends JpaRepository<InvoiceEntity, UUID>, JpaSpecificationExecutor<InvoiceEntity> {
 
+    List<InvoiceEntity> findByCompanyId(UUID companyId);
+
     Optional<InvoiceEntity> findByCompanyIdAndId(UUID companyId, UUID id);
 
     Optional<InvoiceEntity> findByCompanyIdAndNumber(UUID companyId, String number);

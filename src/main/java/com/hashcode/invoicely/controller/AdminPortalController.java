@@ -22,6 +22,13 @@ public class AdminPortalController {
 
     private final AdminPortalService adminPortalService;
 
+    @PostMapping("/login")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> login(@RequestBody Map<String, String> request) {
+        String email = request.get("email");
+        String password = request.get("password");
+        return ResponseEntity.ok(ApiResponse.of(adminPortalService.adminLogin(email, password)));
+    }
+
     @GetMapping("/metrics")
     public ResponseEntity<ApiResponse<AdminMetricsDto>> getMetrics() {
         return ResponseEntity.ok(ApiResponse.of(adminPortalService.getPlatformMetrics()));

@@ -12,6 +12,8 @@ import java.util.UUID;
 @Repository
 public interface QuoteRepository extends JpaRepository<QuoteEntity, UUID>, JpaSpecificationExecutor<QuoteEntity> {
 
+    List<QuoteEntity> findByCompanyId(UUID companyId);
+
     Optional<QuoteEntity> findByCompanyIdAndId(UUID companyId, UUID id);
 
     List<QuoteEntity> findByCompanyIdAndIdIn(UUID companyId, List<UUID> ids);
